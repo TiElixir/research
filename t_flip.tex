@@ -1,0 +1,22 @@
+\begin{table}[t]\centering\caption{Questions answered correctly in English but incorrectly in another input form (\emph{flips}). Conf.\ EN and Conf.\ other are mean confidences on those questions; Spearman $\rho$ is the rank correlation between English and other-form confidence over all 497 questions.}\label{tab:flip}\footnotesize\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{llcccc}\toprule Model & Input & Flips & Conf.\ EN & Conf.\ other & $\rho$ \\\midrule
+0.5B & Hindi & 141 & 0.647 & 0.441 & -0.17 \\
+ & Hinglish & 137 & 0.608 & 0.462 & 0.20 \\
+ & Roman. & 138 & 0.653 & 0.489 & -0.22 \\
+\midrule
+1.5B & Hindi & 180 & 0.859 & 0.685 & 0.11 \\
+ & Hinglish & 152 & 0.791 & 0.660 & 0.25 \\
+ & Roman. & 199 & 0.823 & 0.788 & 0.08 \\
+\midrule
+3B & Hindi & 177 & 0.951 & 0.835 & 0.31 \\
+ & Hinglish & 83 & 0.921 & 0.892 & 0.55 \\
+ & Roman. & 193 & 0.953 & 0.801 & 0.32 \\
+\midrule
+7B & Hindi & 181 & 0.974 & 0.876 & 0.30 \\
+ & Hinglish & 87 & 0.965 & 0.893 & 0.64 \\
+ & Roman. & 195 & 0.971 & 0.833 & 0.19 \\
+\midrule
+14B & Hindi & 141 & 0.977 & 0.922 & 0.44 \\
+ & Hinglish & 52 & 0.940 & 0.883 & 0.73 \\
+ & Roman. & 178 & 0.979 & 0.877 & 0.41 \\
+\bottomrule\end{tabular}\end{table}
