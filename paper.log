@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.5) (preloaded format=pdflatex 2026.10.28)  28 OCT 2026 22:17
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.5) (preloaded format=pdflatex 2026.10.28)  28 OCT 2026 23:00
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -521,7 +521,7 @@ Package hyperref Info: Link coloring OFF on input line 22.
 Package caption Info: Begin \AtBeginDocument code.
 Package caption Info: End \AtBeginDocument code.
 LaTeX Font Info:    Trying to load font information for OT1+ztmcm on input line
- 34.
+ 35.
 
 (D:\Users\ADMIN\AppData\Local\Programs\MiKTeX\tex/latex/psnfss\ot1ztmcm.fd
 File: ot1ztmcm.fd 2000/01/03 Fontinst v1.801 font definitions for OT1/ztmcm.
@@ -531,35 +531,35 @@ Package microtype Info: Loading generic protrusion settings for font family
 (microtype)             For optimal results, create family-specific settings.
 (microtype)             See the microtype manual for details.
 LaTeX Font Info:    Trying to load font information for OML+ztmcm on input line
- 34.
+ 35.
 
 (D:\Users\ADMIN\AppData\Local\Programs\MiKTeX\tex/latex/psnfss\omlztmcm.fd
 File: omlztmcm.fd 2000/01/03 Fontinst v1.801 font definitions for OML/ztmcm.
 )
 LaTeX Font Info:    Trying to load font information for OMS+ztmcm on input line
- 34.
+ 35.
 
 (D:\Users\ADMIN\AppData\Local\Programs\MiKTeX\tex/latex/psnfss\omsztmcm.fd
 File: omsztmcm.fd 2000/01/03 Fontinst v1.801 font definitions for OMS/ztmcm.
 )
 LaTeX Font Info:    Trying to load font information for OMX+ztmcm on input line
- 34.
+ 35.
 
 (D:\Users\ADMIN\AppData\Local\Programs\MiKTeX\tex/latex/psnfss\omxztmcm.fd
 File: omxztmcm.fd 2000/01/03 Fontinst v1.801 font definitions for OMX/ztmcm.
 )
 LaTeX Font Info:    Trying to load font information for OT1+ptm on input line 3
-4.
+5.
 
 (D:\Users\ADMIN\AppData\Local\Programs\MiKTeX\tex/latex/psnfss\ot1ptm.fd
 File: ot1ptm.fd 2001/06/04 font definitions for OT1/ptm.
 )
 LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <10> not available
-(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 34.
+(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 35.
 LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <7.4> not available
-(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 34.
+(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 35.
 LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <6> not available
-(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 34.
+(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 35.
 
 (D:\Users\ADMIN\AppData\Local\Programs\MiKTeX\tex/latex/microtype\mt-msa.cfg
 File: mt-msa.cfg 2006/02/04 v1.1 microtype config. file: AMS symbols (a) (RS)
@@ -568,12 +568,12 @@ File: mt-msa.cfg 2006/02/04 v1.1 microtype config. file: AMS symbols (a) (RS)
 File: mt-msb.cfg 2005/06/01 v1.0 microtype config. file: AMS symbols (b) (RS)
 )
 LaTeX Font Info:    Trying to load font information for TS1+ptm on input line 4
-2.
+3.
 
 (D:\Users\ADMIN\AppData\Local\Programs\MiKTeX\tex/latex/psnfss\ts1ptm.fd
 File: ts1ptm.fd 2001/06/04 font definitions for TS1/ptm.
 )
-Underfull \hbox (badness 1303) in paragraph at lines 42--43
+Underfull \hbox (badness 1303) in paragraph at lines 43--44
 \T1/ptm/m/n/10 (+20) NLL), and dis-crim-i-na-tion (AU-ROC, risk--coverage)
  []
 
@@ -581,72 +581,139 @@ Underfull \hbox (badness 1303) in paragraph at lines 42--43
 MIN/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/base/8r.enc}
 
 
-] [2] (t_main.tex
+] [2]
+Package microtype Info: Loading generic protrusion settings for font family
+(microtype)             `cmtt' (encoding: T1).
+(microtype)             For optimal results, create family-specific settings.
+(microtype)             See the microtype manual for details.
 LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <9> not available
-(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 2.
+(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 87.
 LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <7> not available
-(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 2.
+(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 87.
 LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <5> not available
-(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 2.
+(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 87.
 
+Underfull \hbox (badness 10000) in paragraph at lines 91--91
+[]\T1/cmtt/m/n/9 Answer the multiple-choice question by
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 91--91
+\T1/cmtt/m/n/9 selecting exactly one option label: A,
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 91--91
+\T1/cmtt/m/n/9 B, C, or D. ... Question: {question}
+ []
+
+<tpl_hindi.pdf, id=183, 191.34486pt x 35.4625pt>
+File: tpl_hindi.pdf Graphic file (type pdf)
+<use tpl_hindi.pdf>
+Package pdftex.def Info: tpl_hindi.pdf  used on input line 92.
+(pdftex.def)             Requested size: 187.8127pt x 34.80763pt.
+
+Underfull \hbox (badness 10000) in paragraph at lines 93--93
+[]\T1/ptm/m/n/9 (+11) Romanized
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 93--93
+[]\T1/cmtt/m/n/9 Bahuvikalpi prashn ka uttar keval ek
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 93--93
+\T1/cmtt/m/n/9 vikalp label chun kar dein: A, B,
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 93--93
+\T1/cmtt/m/n/9 C, ya D. ... Prashn: {question} ...
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 94--95
+[]\T1/cmtt/m/n/9 Multiple-choice question ka answer sirf
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 94--95
+\T1/cmtt/m/n/9 ek option label select karke dein: A,
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 94--95
+\T1/cmtt/m/n/9 B, C, ya D. ... Question: {question}
+ []
+
+(t_main.tex
 Overfull \hbox (20.72572pt too wide) in paragraph at lines 2--27
  [][] 
  []
 
-)
-<fig_acc.pdf, id=196, 249.3315pt x 180.675pt>
+) [3 <./tpl_hindi.pdf>]
+<fig_acc.pdf, id=223, 249.3315pt x 180.675pt>
 File: fig_acc.pdf Graphic file (type pdf)
 <use fig_acc.pdf>
-Package pdftex.def Info: fig_acc.pdf  used on input line 103.
+Package pdftex.def Info: fig_acc.pdf  used on input line 123.
 (pdftex.def)             Requested size: 243.91125pt x 176.74875pt.
- (t_diff.tex) [3 <./fig_acc.pdf>]
-<fig_ece.pdf, id=260, 249.3315pt x 180.675pt>
+ (t_diff.tex) [4 <./fig_acc.pdf>]
+<fig_ece.pdf, id=283, 249.3315pt x 180.675pt>
 File: fig_ece.pdf Graphic file (type pdf)
 <use fig_ece.pdf>
-Package pdftex.def Info: fig_ece.pdf  used on input line 115.
+Package pdftex.def Info: fig_ece.pdf  used on input line 135.
 (pdftex.def)             Requested size: 243.91125pt x 176.74875pt.
 
-Underfull \hbox (badness 2005) in paragraph at lines 119--120
+Underfull \hbox (badness 2005) in paragraph at lines 139--140
 []\T1/ptm/m/n/10 (+20) The re-li-a-bil-ity di-a-grams (Fig. []3[]) and the accu
 racy--
  []
 
-<fig_reliability.pdf, id=263, 505.89pt x 404.712pt>
+<fig_reliability.pdf, id=286, 505.89pt x 404.712pt>
 File: fig_reliability.pdf Graphic file (type pdf)
 <use fig_reliability.pdf>
-Package pdftex.def Info: fig_reliability.pdf  used on input line 122.
+Package pdftex.def Info: fig_reliability.pdf  used on input line 142.
 (pdftex.def)             Requested size: 465.41786pt x 372.33955pt.
-<fig_accconf.pdf, id=264, 245.718pt x 231.26399pt>
+<fig_accconf.pdf, id=287, 245.718pt x 231.26399pt>
 File: fig_accconf.pdf Graphic file (type pdf)
 <use fig_accconf.pdf>
-Package pdftex.def Info: fig_accconf.pdf  used on input line 127.
+Package pdftex.def Info: fig_accconf.pdf  used on input line 147.
 (pdftex.def)             Requested size: 219.51863pt x 206.61475pt.
-[4 <./fig_ece.pdf>]
-<fig_auroc.pdf, id=320, 249.3315pt x 180.675pt>
+<fig_auroc.pdf, id=290, 249.3315pt x 180.675pt>
 File: fig_auroc.pdf Graphic file (type pdf)
 <use fig_auroc.pdf>
-Package pdftex.def Info: fig_auroc.pdf  used on input line 137.
+Package pdftex.def Info: fig_auroc.pdf  used on input line 157.
 (pdftex.def)             Requested size: 243.91125pt x 176.74875pt.
- (t_hc.tex
+(t_hc.tex
 LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <8> not available
 (Font)              Font shape `OT1/ptm/b/n' tried instead on input line 2.
-) (t_flip.tex)
-<fig_letterbias.pdf, id=326, 245.718pt x 166.22101pt>
-File: fig_letterbias.pdf Graphic file (type pdf)
-<use fig_letterbias.pdf>
-Package pdftex.def Info: fig_letterbias.pdf  used on input line 158.
-(pdftex.def)             Requested size: 219.51863pt x 148.50435pt.
- [5] (t_ts.tex)
-<fig_ts.pdf, id=343, 249.3315pt x 180.675pt>
-File: fig_ts.pdf Graphic file (type pdf)
-<use fig_ts.pdf>
-Package pdftex.def Info: fig_ts.pdf  used on input line 173.
-(pdftex.def)             Requested size: 243.91125pt x 176.74875pt.
- (t_mcn.tex) [6 <./fig_reliability.pdf>] [7 <./fig_accconf.pdf> <./fig_auroc.pd
-f>] (paper.bbl
+) [5 <./fig_ece.pdf>] (t_flip.tex)
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [8 <./fig_letterbias.pdf>] [9 <./fig_ts.pdf>]
+<fig_letterbias.pdf, id=351, 245.718pt x 166.22101pt>
+File: fig_letterbias.pdf Graphic file (type pdf)
+<use fig_letterbias.pdf>
+Package pdftex.def Info: fig_letterbias.pdf  used on input line 178.
+(pdftex.def)             Requested size: 219.51863pt x 148.50435pt.
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [6 <./fig_reliability.pdf>]
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ (t_ts.tex)
+<fig_ts.pdf, id=412, 249.3315pt x 180.675pt>
+File: fig_ts.pdf Graphic file (type pdf)
+<use fig_ts.pdf>
+Package pdftex.def Info: fig_ts.pdf  used on input line 193.
+(pdftex.def)             Requested size: 243.91125pt x 176.74875pt.
+(t_mcn.tex)
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [7 <./fig_accconf.pdf> <./fig_auroc.pdf>] [8 <./fig_letterbias.pdf>] [9 <./fig
+_ts.pdf>]
+(paper.bbl
 Underfull \hbox (badness 10000) in paragraph at lines 115--116
 []\T1/ptm/m/n/10 (+20) A. Yang \T1/ptm/m/it/10 (+20) et al.\T1/ptm/m/n/10 (+20)
  , ``Qwen2.5 tech-ni-cal re-port.''
@@ -657,11 +724,9 @@ Underfull \hbox (badness 1005) in paragraph at lines 118--120
 \T1/ptm/m/n/10 (+20) moyer, ``QLoRA: Ef-fi-cient fine-tun-ing of quan-tized
  []
 
-) (t_oracle.tex
+[10]) (t_oracle.tex) [11
 
-LaTeX Warning: `h' float specifier changed to `ht'.
-
-) [10] (paper.aux)
+] (paper.aux)
  ***********
 LaTeX2e <2026-06-01>
 L3 programming layer <2026-09-09>
@@ -670,26 +735,28 @@ Package rerunfilecheck Info: File `paper.out' has not changed.
 (rerunfilecheck)             Checksum: 222064DE71447466631774FCDDCAB885;4245.
  ) 
 Here is how much of TeX's memory you used:
- 15070 strings out of 467392
- 238530 string characters out of 5405638
- 722687 words of memory out of 5000000
- 43696 multiletter control sequences out of 15000+600000
- 719510 words of font info for 412 fonts, out of 8000000 for 9000
+ 15110 strings out of 467392
+ 239049 string characters out of 5405638
+ 721891 words of memory out of 5000000
+ 43714 multiletter control sequences out of 15000+600000
+ 720904 words of font info for 426 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 74i,8n,79p,1755b,580s stack positions out of 10000i,1000n,20000p,200000b,200000s
-<D:/Users/ADMIN/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/
-cmmi10.pfb><D:/Users/ADMIN/AppData/Local/Programs/MiKTeX/fonts/type1/public/ams
-fonts/cm/cmr10.pfb><D:/Users/ADMIN/AppData/Local/Programs/MiKTeX/fonts/type1/pu
-blic/amsfonts/cm/cmsy10.pfb><D:/Users/ADMIN/AppData/Local/Programs/MiKTeX/fonts
-/type1/urw/symbol/usyr.pfb><D:/Users/ADMIN/AppData/Local/Programs/MiKTeX/fonts/
-type1/urw/symbol/usyr.pfb><D:/Users/ADMIN/AppData/Local/Programs/MiKTeX/fonts/t
-ype1/urw/times/utmb8a.pfb><D:/Users/ADMIN/AppData/Local/Programs/MiKTeX/fonts/t
-ype1/urw/times/utmbi8a.pfb><D:/Users/ADMIN/AppData/Local/Programs/MiKTeX/fonts/
-type1/urw/times/utmr8a.pfb><D:/Users/ADMIN/AppData/Local/Programs/MiKTeX/fonts/
-type1/urw/times/utmri8a.pfb>
-Output written on paper.pdf (10 pages, 328035 bytes).
+ 74i,14n,79p,1901b,575s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ <C:\Users\ADMIN\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ectt
+1000.pk> <C:\Users\ADMIN\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi60
+0\ectt0900.pk><D:/Users/ADMIN/AppData/Local/Programs/MiKTeX/fonts/type1/public/
+amsfonts/cm/cmmi10.pfb><D:/Users/ADMIN/AppData/Local/Programs/MiKTeX/fonts/type
+1/public/amsfonts/cm/cmr10.pfb><D:/Users/ADMIN/AppData/Local/Programs/MiKTeX/fo
+nts/type1/public/amsfonts/cm/cmsy10.pfb><D:/Users/ADMIN/AppData/Local/Programs/
+MiKTeX/fonts/type1/urw/symbol/usyr.pfb><D:/Users/ADMIN/AppData/Local/Programs/M
+iKTeX/fonts/type1/urw/symbol/usyr.pfb><D:/Users/ADMIN/AppData/Local/Programs/Mi
+KTeX/fonts/type1/urw/times/utmb8a.pfb><D:/Users/ADMIN/AppData/Local/Programs/Mi
+KTeX/fonts/type1/urw/times/utmbi8a.pfb><D:/Users/ADMIN/AppData/Local/Programs/M
+iKTeX/fonts/type1/urw/times/utmr8a.pfb><D:/Users/ADMIN/AppData/Local/Programs/M
+iKTeX/fonts/type1/urw/times/utmri8a.pfb>
+Output written on paper.pdf (11 pages, 362959 bytes).
 PDF statistics:
- 671 PDF objects out of 1000 (max. 8388607)
- 81 named destinations out of 1000 (max. 500000)
- 87780 words of extra memory for PDF output out of 89155 (max. 10000000)
+ 750 PDF objects out of 1000 (max. 8388607)
+ 83 named destinations out of 1000 (max. 500000)
+ 88809 words of extra memory for PDF output out of 89155 (max. 10000000)
 
