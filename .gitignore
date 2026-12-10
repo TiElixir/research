@@ -1,0 +1,41 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Model weights (download with: python -m calibration download-model)
+models/
+
+# Run outputs not used in the paper
+results/predictions/*
+!results/predictions/bd0b7f5fd66a.csv
+!results/predictions/42aa9c622904.csv
+results/metrics/
+results/figures/
+results/backup_*/
+results/*.log
+results/compiled_predictions.xlsx
+
+# Intermediate data files (superseded by data/complete_questions.json)
+data/raw/
+data/questions_600.json
+data/questions_600_hi.json
+
+# LaTeX build output
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.bbl
+paper/*.blg
+paper/*.synctex.gz
+paper/paper.pdf
+
+# Analysis caches and check output
+paper/*.pkl
+paper/check_paper_numbers.out
+
+# Local archives
+*.zip
+configs/experiment.yaml

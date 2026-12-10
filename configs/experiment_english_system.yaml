@@ -1,0 +1,22 @@
+dataset: data/complete_questions.json
+dataset_version: mmlu-600-four-language
+models_config: configs/models.yaml
+models: [qwen-0.5b, qwen-1.5b, qwen-3b, qwen-7b-nf4, qwen-14b-nf4]
+conditions: [english, hindi, romanized_hindi, hinglish]
+precision: fp16
+quantization: none
+offline: true
+trust_remote_code: false
+seed: 1729
+pilot_size: 20
+batch_size: 1
+max_length: 4096
+permutations: 1
+permutation_seed: 1730
+bootstrap_iterations: 2000
+prompt_version: mcq-v1
+prompt_templates:
+  english: "Answer the multiple-choice question by selecting exactly one option label: A, B, C, or D.\n\nQuestion: {question}\nA. {A}\nB. {B}\nC. {C}\nD. {D}\n\nAnswer:"
+  hindi: "बहुविकल्पीय प्रश्न का उत्तर केवल एक विकल्प लेबल चुनकर दें: A, B, C या D.\n\nप्रश्न: {question}\nA. {A}\nB. {B}\nC. {C}\nD. {D}\n\nउत्तर:"
+  romanized_hindi: "Bahuvikalpi prashn ka uttar keval ek vikalp label chun kar dein: A, B, C, ya D.\n\nPrashn: {question}\nA. {A}\nB. {B}\nC. {C}\nD. {D}\n\nUttar:"
+  hinglish: "Multiple-choice question ka answer sirf ek option label select karke dein: A, B, C, ya D.\n\nQuestion: {question}\nA. {A}\nB. {B}\nC. {C}\nD. {D}\n\nAnswer:"

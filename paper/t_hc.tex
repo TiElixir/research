@@ -1,0 +1,27 @@
+\begin{table}[t]\centering\caption{Practical reliability of confidence. \emph{$\geq$0.9 share} is the fraction of questions on which the model reports confidence $\ge 0.9$, and \emph{Acc.@$\geq$0.9} is accuracy on those questions. \emph{Top-50\%} is accuracy on the 50\% most confident answers, and AURC is the area under the risk--coverage curve (lower is better).}\label{tab:hc}\footnotesize\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{llcccc}\toprule Model & Input & $\geq$0.9 share & Acc.@$\geq$0.9 & Top-50\% & AURC \\\midrule
+0.5B & English & 0.142 & 0.729 & 0.547 & 0.421 \\
+ & Hindi & 0.000 & -- & 0.310 & 0.712 \\
+ & Hinglish & 0.030 & 0.778$^\dagger$ & 0.387 & 0.570 \\
+ & Roman. & 0.000 & -- & 0.303 & 0.709 \\
+\midrule
+1.5B & English & 0.425 & 0.796 & 0.767 & 0.225 \\
+ & Hindi & 0.218 & 0.382 & 0.327 & 0.660 \\
+ & Hinglish & 0.332 & 0.508 & 0.450 & 0.473 \\
+ & Roman. & 0.752 & 0.282 & 0.303 & 0.690 \\
+\midrule
+3B & English & 0.803 & 0.714 & 0.853 & 0.171 \\
+ & Hindi & 0.555 & 0.438 & 0.447 & 0.550 \\
+ & Hinglish & 0.782 & 0.567 & 0.670 & 0.301 \\
+ & Roman. & 0.438 & 0.392 & 0.373 & 0.616 \\
+\midrule
+7B & English & 0.865 & 0.765 & 0.907 & 0.116 \\
+ & Hindi & 0.742 & 0.479 & 0.520 & 0.418 \\
+ & Hinglish & 0.855 & 0.663 & 0.793 & 0.203 \\
+ & Roman. & 0.732 & 0.458 & 0.543 & 0.435 \\
+\midrule
+14B & English & 0.913 & 0.792 & 0.923 & 0.094 \\
+ & Hindi & 0.808 & 0.548 & 0.653 & 0.335 \\
+ & Hinglish & 0.907 & 0.713 & 0.883 & 0.144 \\
+ & Roman. & 0.758 & 0.497 & 0.577 & 0.393 \\
+\bottomrule\end{tabular}\\[2pt]{\footnotesize $^\dagger$ fewer than 20 questions.}\end{table}

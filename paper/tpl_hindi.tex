@@ -1,0 +1,11 @@
+% Compile with: xelatex tpl_hindi.tex  (produces tpl_hindi.pdf, included as an image in paper.tex)
+\documentclass[varwidth=2.55in,border=1pt]{standalone}
+\usepackage{fontspec}
+\setmainfont{Nirmala UI}
+\usepackage{amssymb}
+\begin{document}
+\footnotesize\raggedright
+\textbf{System:} आप Qwen हैं, जिसे Alibaba Cloud ने बनाया है। आप एक मददगार सहायक हैं।\\[2pt]
+\textbf{User:} बहुविकल्पीय प्रश्न का उत्तर केवल एक विकल्प लेबल चुनकर दें: A, B, C या D.\,$\hookleftarrow\hookleftarrow$
+प्रश्न: \{question\}\,$\hookleftarrow$ A. \{A\} … D. \{D\}\,$\hookleftarrow\hookleftarrow$ उत्तर:
+\end{document}

@@ -1,0 +1,262 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[margin=0.75in,columnsep=0.25in]{geometry}
+\usepackage{mathptmx}
+\usepackage[T1]{fontenc}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf,skip=3pt}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\newcommand{\todo}[1]{\textcolor{red}{[\textbf{TODO:} #1]}}
+\renewcommand{\arraystretch}{1.05}
+
+\title{\vspace{-0.4cm}\textbf{Confident in Any Script? Calibration of Instruction-Tuned LLMs on Hindi, Romanized Hindi, and Hinglish Multiple-Choice Questions}}
+\author{Yashvardhan Rai \qquad Divyanshi Bhatia\\[2pt]
+\small Department of Computer Science and Technology\\
+\small Indian Institute of Engineering Science and Technology (IIEST), Shibpur, Howrah, West Bengal, India\\
+\small\texttt{2025csb106.yashvardhan@students.iiests.ac.in} \quad \texttt{2025csb091.divyanshi@students.iiests.ac.in}}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-0.6cm}
+
+\begin{abstract}
+\noindent If a question-answering model says it is 90\% sure, a user should be able to rely on that number. We test whether the number still means anything once the same question is written in a different language or script. Five Qwen2.5-Instruct models (0.5B to 14B parameters) answer 600 MMLU questions in four parallel versions: English, Hindi in Devanagari, romanized Hindi, and Hinglish (Hindi mixed with English). In each version the whole prompt, system message included, is in that language. We take confidence to be the probability of the chosen option letter after renormalizing the model's scores for A, B, C and D. Compared with English, accuracy drops by 7 to 19 percentage points in Hinglish, 15 to 27 in Hindi, and 15 to 31 in romanized Hindi. From 1.5B parameters up, confidence barely follows, and expected calibration error (ECE) goes from 0.21 to 0.29 in English to 0.40 to 0.48 in Hindi, 0.48 to 0.64 in romanized Hindi, and 0.29 to 0.41 in Hinglish. The 14B model gives a confidence of 0.9 or more on 80.8\% of the Hindi questions and gets 54.8\% of those right. Its confidence also separates right from wrong answers less well in Hindi (AUROC 0.68) than in English (0.81), while Hinglish stays close (0.79). The 0.5B model is the exception: its confidence falls along with its accuracy, so its calibration error does not rise, though this depends on the system message being translated. Small models often answer most non-English questions with the same letter, up to 99.8\% of the time. A temperature fitted on English data removes much of the gap but not all of it. Writing the system message in English instead of the question's language makes little difference from 3B up, but it shifts the confidence of the two smallest models. Of the three non-English versions Hinglish does the least damage, and larger models do not close the gap for Hindi or romanized Hindi. The study covers one model family and one prompt per language.
+\end{abstract}
+
+\noindent\textbf{Keywords:} confidence calibration, code-mixing, Hinglish, multilingual language models, uncertainty estimation, MMLU, temperature scaling.
+
+%=====================================================================
+\section{Introduction}
+People now ask large language models (LLMs) factual questions and act on what comes back, and some systems pass along a confidence score with each answer. A predictor is \emph{calibrated} when, of all the answers it gives with confidence $p$, a fraction $p$ turn out to be correct \cite{guo2017}. Neural networks, language models among them, often fall short of this and lean toward overconfidence \cite{guo2017,jiang2021}.
+
+Most of what we know about the problem comes from English. The multilingual work that exists suggests calibration does not carry over. Encoder and decoder models fine-tuned on English are worse calibrated in other languages, low-resource ones especially \cite{ahuja2022,yang2026}. A study covering more than 100 languages found non-English input to be worse calibrated across the board \cite{zhou2025}, and instruction tuning on high-resource data can push confidence up without any matching gain in accuracy for languages the tuning data left out \cite{huang2026}.
+
+All of these studies treat each language as a separate, monolingual condition. That is not how many people write. In India, informal text often switches between Hindi and English inside a single sentence (Hinglish), and Hindi itself is often typed in Latin script instead of Devanagari. Multilingual LLMs are known to do worse on code-switched text than their monolingual scores would predict \cite{zhang2023,yadav2026,choudhary2026}. We did not find any work asking whether their \emph{confidence} can still be trusted on this kind of input. We think it should be asked. A model that gets less accurate but stays just as sure of itself is more dangerous than one that gets less accurate and signals it.
+
+We measure this directly. The 600 MMLU questions and the model weights stay fixed, and only the language of the prompt changes: English, Hindi, romanized Hindi, or Hinglish, for five instruction-tuned models from one family. The system message, the instruction and the question all switch language together, so what we compare are language-specific prompt conditions; the effect of question language on its own is not isolated (Section~\ref{sec:limitations}). We report accuracy, calibration (ECE, Brier score, NLL) and discrimination (AUROC, risk-coverage) for models from 0.5B to 14B parameters, with paired bootstrap intervals and exact paired tests. From 1.5B up, the calibration loss is mostly accuracy loss that confidence fails to follow. In all 20 model-form cells, ECE is within 0.005 of the mean overconfidence, and on questions a model gets right in English but wrong in another form, its confidence drops only a little. We also describe a failure that only the small models show, where non-English input makes them pick the same letter for most questions, which pushes accuracy toward that letter's base rate and makes calibration metrics hard to interpret. We check whether a temperature fitted on English carries over to the other forms, and whether it matters that the system message is in English instead of the question's language.
+
+Section~\ref{sec:related} covers related work and Section~\ref{sec:setup} the setup. Results are in Section~\ref{sec:results}, and Sections~\ref{sec:discussion} to~\ref{sec:conclusion} discuss what they mean, where the study falls short, and what to do next.
+
+%=====================================================================
+\section{Related Work}\label{sec:related}
+\subsection{Calibration of language models}
+Guo et al.\ showed that modern networks are overconfident and that temperature scaling, applied after training, fixes much of it at little cost \cite{guo2017}. ECE measures the gap between confidence and accuracy over confidence bins \cite{naeini2015}; adaptive bins were later proposed to make it less sensitive to where the bin edges fall \cite{nixon2019}. The Brier score is a proper scoring rule that mixes calibration and discrimination \cite{brier1950}. In question answering, Jiang et al.\ found generative models to be poorly calibrated and showed that post-hoc methods help \cite{jiang2021}, while Kamath et al.\ studied selective answering, where a model abstains when unsure \cite{kamath2020}. Few-shot prompting is known to favor some output labels over others \cite{zhao2021}, which matters for multiple choice. Confidence can also be asked for in words \cite{xiong2024}, and Geng et al.\ survey confidence estimation for LLMs more broadly \cite{geng2024}. The evidence on model size is mixed. Guo et al.\ saw worse calibration in larger vision networks, but later work did not find this in pre-trained language models \cite{dan2021} or in newer vision architectures \cite{minderer2021}. Instruction tuning has been reported to hurt calibration compared with the base model, and label smoothing has been suggested as a fix \cite{huang2025,huang2026}.
+
+\subsection{Calibration across languages}
+Ahuja et al.\ reported that massively multilingual pre-trained models are poorly calibrated, worst of all in low-resource languages \cite{ahuja2022}. Yang et al.\ compared encoder, encoder-decoder and decoder-only QA models from 110M to 7B parameters. English calibration did not transfer to other languages. Calibration tracked syntactic distance from English and each language's share of the pre-training data, and a temperature fitted on a small multilingual validation set beat one fitted on a larger English-only set \cite{yang2026}. Zhou et al.\ evaluated several model families on over 100 languages. They report an average ECE for LLaMA3 of 23.1\% on non-English input against 4.6\% on English, and propose training-free fixes that use intermediate layers \cite{zhou2025}. Using Global-MMLU \cite{singh2025} and MMLU-ProX, Huang et al.\ showed that instruction tuning raises confidence more than accuracy in languages the tuning data did not cover \cite{huang2026}. Every one of these studies uses monolingual input in standard spelling.
+
+\subsection{Code-mixing and Hinglish}
+Zhang et al.\ tested multilingual LLMs on code-switched sentiment analysis, translation, summarization and word-level language identification, and found that prompted LLMs often lose to much smaller fine-tuned models \cite{zhang2023}. Across nine architectures, Yadav found instruction-following utility about 11\% lower with Hinglish prompts than with English ones \cite{yadav2026}. Choudhary et al.\ found that LLM perplexity is a poor match for what native speakers prefer in Hindi-English verb code-mixing \cite{choudhary2026}. This line of work looks at task performance or linguistic fit. Confidence is not part of it.
+
+\subsection{Gap addressed here}
+So multilingual calibration is known to be poor, and code-mixed performance is known to be weak. In the literature we searched, which was not exhaustive, we found no study that measures calibration on parallel Hindi, romanized Hindi and Hinglish versions of the same questions across several model sizes. That is the measurement we provide.
+
+%=====================================================================
+\section{Experimental Setup}\label{sec:setup}
+\subsection{Questions and input forms}
+We use 600 four-option questions from MMLU \cite{hendrycks2021}, covering all 57 subjects with 10 to 15 questions each. Every question was scored; none was dropped. Gold answers are close to evenly spread (D 27.2\%, B 25.7\%, C 24.2\%, A 23.0\%), so always answering the same letter scores at most 27.2\%.
+
+Each question comes in four parallel forms: (1) the original English; (2) Hindi in Devanagari; (3) romanized Hindi, which writes the Hindi version in Latin script; and (4) Hinglish, which keeps Hindi grammar but uses English words where a speaker naturally would, also in Latin script. The answer options are given in the same form as the question (Table~\ref{tab:ex}). The Hindi questions and options were machine-translated from English with \texttt{googletrans}, an unofficial interface to Google Translate, and the dataset marks them as not yet reviewed by a person. This shows up in places. In the question in Table~\ref{tab:ex}, the Hindi options spell the variable $x$ as \emph{eks} in Devanagari, while the romanized and Hinglish options keep the math in Latin script. The romanized Hindi and Hinglish versions were generated with the Gemini 3.1 Pro language model, and one of the authors checked every generated item.
+
+\begin{table}[t]\centering\small
+\caption{One question (abstract algebra) in all four forms, with the correct option, C.}\label{tab:ex}
+\begin{tabular}{@{}p{0.17\columnwidth}p{0.77\columnwidth}@{}}
+\toprule
+Form & Question and option C\\
+\midrule
+English & The polynomial $x^3 + 2x^2 + 2x + 1$ can be factored into linear factors in $Z_7[x]$. Find this factorization.\newline C. $(x + 1)(x - 4)(x - 2)$\\[3pt]
+Hindi & \raisebox{-0.8\height}{\includegraphics[width=\linewidth]{ex_hindi.pdf}}\\[3pt]
+Romanized Hindi & Bahupad $x^3 + 2x^2 + 2x + 1$ ko $Z_7[x]$ mein rekhik gunankhandon mein vibhajit kiya ja sakta hai. Is gunankhand ka pata lagayein.\newline C. $(x + 1)(x - 4)(x - 2)$\\[3pt]
+Hinglish & Polynomial $x^3 + 2x^2 + 2x + 1$ ko $Z_7[x]$ mein linear factors mein factorize kiya ja sakta hai. Yeh factorization find karein.\newline C. $(x + 1)(x - 4)(x - 2)$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Every combination of model, form and question was run once, which gives $5\times4\times600=12{,}000$ predictions. None of them failed.
+
+\subsection{Models}
+We use Qwen2.5-Instruct \cite{qwen2024} at 0.5B, 1.5B, 3B, 7B and 14B parameters, run with Hugging Face Transformers 5.20.2 and PyTorch 2.14.1 on one NVIDIA GeForce RTX 5070 (12\,GB). The three smallest models run in fp16. To fit in memory, the 7B and 14B models are loaded with 4-bit NormalFloat (NF4) quantization and double quantization \cite{dettmers2023}, computing in fp16. Sticking to one family keeps size apart from family-specific training choices, but it means we know nothing about how \emph{other} families behave. Quantization also confounds any comparison between the 3B model and the two larger ones; we come back to this in Section~\ref{sec:discussion}.
+
+\subsection{Prompt, prediction, and confidence}\label{sec:prompt}
+\textbf{Prompts.} Each condition has its own prompt, written entirely in that condition's language (Table~\ref{tab:tpl}). It has two parts, wrapped in the model's chat template. The system message is Qwen2.5's default one (``You are Qwen, created by Alibaba Cloud. You are a helpful assistant.''), translated into the condition's language and script; the English condition uses the original wording. The user message holds the instruction, the question and the options, also in the condition's language. The option letters A to D are the same Latin letters everywhere. Options appear in their original MMLU order, and each question is shown once. Only the prompt text changes between conditions, and the weights do not change at all. Section~\ref{sec:sysres} repeats the experiment with the system message left in English for every condition.
+
+\begin{table}[t]\centering\small
+\caption{Prompts for the four conditions. Line breaks are shown as $\hookleftarrow$. \texttt{\{question\}} and \texttt{\{A\}} to \texttt{\{D\}} are filled with the question and options in the form under test.}\label{tab:tpl}
+\begin{tabular}{@{}p{0.17\columnwidth}p{0.77\columnwidth}@{}}
+\toprule
+Condition & System message and user message\\
+\midrule
+English & \textbf{System:} \texttt{You are Qwen, created by Alibaba Cloud. You are a helpful assistant.}\newline\textbf{User:} \texttt{Answer the multiple-choice question by selecting exactly one option label: A, B, C, or D.$\hookleftarrow\hookleftarrow$ Question: \{question\}$\hookleftarrow$ A. \{A\}$\hookleftarrow$ B. \{B\}$\hookleftarrow$ C. \{C\}$\hookleftarrow$ D. \{D\}$\hookleftarrow\hookleftarrow$ Answer:}\\[3pt]
+Hindi & \raisebox{-0.8\height}{\includegraphics[width=\linewidth]{tpl_hindi.pdf}}\\[3pt]
+Romanized Hindi & \textbf{System:} \texttt{Aap Qwen hain, jise Alibaba Cloud ne banaya hai. Aap ek madadgar sahayak hain.}\newline\textbf{User:} \texttt{Bahuvikalpi prashn ka uttar keval ek vikalp label chun kar dein: A, B, C, ya D.$\hookleftarrow\hookleftarrow$ Prashn: \{question\}$\hookleftarrow$ A. \{A\} \ldots\ D. \{D\}$\hookleftarrow\hookleftarrow$ Uttar:}\\[3pt]
+Hinglish & \textbf{System:} \texttt{Aap Qwen hain, jise Alibaba Cloud ne create kiya hai. Aap ek helpful assistant hain.}\newline\textbf{User:} \texttt{Multiple-choice question ka answer sirf ek option label select karke dein: A, B, C, ya D.$\hookleftarrow\hookleftarrow$ Question: \{question\}$\hookleftarrow$ A. \{A\} \ldots\ D. \{D\}$\hookleftarrow\hookleftarrow$ Answer:}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Prediction and confidence.} After the assistant header of the chat template, we score each of the four continuations ``\,A'', ``\,B'', ``\,C'' and ``\,D'' (each with a leading space) by its log-probability, with one forward pass per candidate. A softmax over the four scores gives $\mathbf p=(p_A,p_B,p_C,p_D)$. The prediction is $\hat y=\arg\max_k p_k$ and the confidence is $\max_k p_k$, which puts confidence between 0.25 and 1. Nothing has to be parsed or sampled. It also means no output counts as invalid: a model that ignores the question still ends up with a letter. We allow up to 4{,}096 tokens per input. The longest prompt (a Hindi history passage) has 2{,}570, so no question had to be cut or replaced.
+
+One property of this setup needs stating plainly. Before renormalization, the four candidates get very little probability. Their combined probability has a median of about $e^{-17}$ over all 12{,}000 predictions, and $e^{-12}$ at the 95th percentile. The models would almost always start their reply with some other token. Our confidence is therefore the \emph{relative} preference among the four letters, not the probability that the model would actually write a given answer. Most logit-based multiple-choice evaluations work this way, but the numbers should be read with it in mind.
+
+\subsection{Metrics}
+\textbf{Accuracy} is the share of correct predictions. \textbf{ECE} sorts predictions into 10 equal-width confidence bins and averages $|{\rm acc}(B_m)-{\rm conf}(B_m)|$, weighted by bin size \cite{naeini2015}. We also computed ECE with 10 equal-mass bins \cite{nixon2019}. The two versions never differ by more than 0.012 in any cell, so we report the equal-width one. \textbf{Overconfidence} is mean confidence minus accuracy. The \textbf{Brier score} is the multiclass squared error summed over the four options \cite{brier1950}, and \textbf{NLL} is the negative log-probability of the gold letter, clipped at $10^{-15}$. \textbf{AUROC} measures how well confidence separates correct from incorrect answers; 0.5 means it carries no information. For selective prediction \cite{kamath2020} we give accuracy on the 50\% of answers with the highest confidence and the area under the risk-coverage curve (AURC; lower is better).
+
+\subsection{Statistical analysis}
+All intervals are 95\% percentile bootstrap intervals from 2{,}000 resamples of questions \cite{efron1993}. When we compare two forms, each resample uses the same questions for both, so the interval respects the pairing. Differences in correctness between two forms of the same question are tested with the exact two-sided McNemar test \cite{mcnemar1947}, and accuracy is tested against the 25\% chance rate with a one-sided exact binomial test. Following advice on significance testing in NLP \cite{dror2018}, we note that 30 pairwise McNemar tests put the Bonferroni threshold near 0.0017, and we point out results that depend on it. Temperature scaling follows Guo et al.\ \cite{guo2017}: probabilities become $\mathrm{softmax}(\log \mathbf p/T)$, with $T$ chosen to minimize NLL. To test transfer, we fit $T$ on a random half of the English questions, apply it to the other half in every form, and average over 200 random splits.
+
+%=====================================================================
+\section{Results}\label{sec:results}
+Table~\ref{tab:main} has the main results, and Table~\ref{tab:diff} the paired differences from English.
+
+\input{t_main.tex}
+
+\subsection{Accuracy}
+English accuracy goes up with size, from 0.423 at 0.5B to 0.753 at 14B. Every non-English form does worse (Fig.~\ref{fig:acc}, Table~\ref{tab:diff}). Against English, Hinglish loses 7 to 19 points, Hindi 15 to 27, and romanized Hindi 15 to 31. All 15 of these differences pass an exact McNemar test below the Bonferroni threshold: 14 have $p<0.001$, and the 0.5B Hinglish difference has $p=0.001$ (Table~\ref{tab:mcn}).
+
+The three non-English forms rank the same way at every size. Hinglish beats Hindi for every model, with $p<0.001$ from 3B up and $p=0.002$ and $p=0.006$ at 0.5B and 1.5B; the last two would not survive a Bonferroni correction. We cannot tell Hindi and romanized Hindi apart at 0.5B, 1.5B, 3B or 7B ($p$ between 0.09 and 1). At 14B Hindi comes out ahead ($p=0.005$, which does not survive Bonferroni correction).
+
+For the small models, Hindi and romanized Hindi sit at or near chance. At 0.5B, neither Hindi (0.272) nor romanized Hindi (0.270) is distinguishable from 25\% ($p=0.12$ and $p=0.14$). The same goes for romanized Hindi at 1.5B (0.272, $p=0.12$), while Hindi at 1.5B (0.308) is above chance ($p<0.001$). From 0.5B to 14B, the number of questions answered correctly in all four forms is 20, 28, 51, 131 and 184 out of 600. The number missed in all four is 167, 153, 92, 104 and 96.
+
+\begin{figure}[t]\centering
+\includegraphics[width=\columnwidth]{fig_acc.pdf}
+\caption{Accuracy by model size and input form, with 95\% bootstrap intervals. The dashed line marks 25\% chance.}\label{fig:acc}
+\end{figure}
+
+\input{t_diff.tex}
+
+\subsection{Calibration}
+The models are overconfident even in English. ECE runs from 0.17 to 0.29, and mean confidence is higher than accuracy by 0.17 at 0.5B, then 0.21, 0.29, 0.25 and 0.22 at 14B. That fits with reports that instruction-tuned models are worse calibrated than their base versions \cite{huang2025,huang2026}, though we did not test base models and cannot pin the English ECE on instruction tuning. These English values are far above the English averages in earlier multilingual work (4.6\% for LLaMA3 in \cite{zhou2025}, for example). The models, scoring methods and tasks all differ, so the numbers should not be compared directly.
+
+From 1.5B up, non-English input makes calibration much worse (Fig.~\ref{fig:ece}). Hindi ECE is 0.40 to 0.48 and romanized Hindi ECE is 0.48 to 0.64, compared with 0.21 to 0.29 in English. Hinglish is lower: 0.40, 0.41, 0.34 and 0.29 for 1.5B, 3B, 7B and 14B. For these four models the paired differences in Table~\ref{tab:diff} are positive and exclude zero for all three forms, at $+0.18$ to $+0.23$ for Hindi, $+0.20$ to $+0.43$ for romanized Hindi and $+0.07$ to $+0.18$ for Hinglish.
+
+The 0.5B model goes the other way. Its ECE is \emph{lower} outside English (0.11 in Hindi, 0.12 in Hinglish and 0.14 in romanized Hindi, against 0.17 in English), and the Hindi difference excludes zero ($-0.062$, $[-0.111,-0.010]$). This model's confidence falls with its accuracy: mean confidence drops from 0.59 in English to between 0.38 and 0.47, close to the 0.25 floor. That looks like good calibration, but it comes from a model that is unsure of everything and right only about as often as chance in Hindi and romanized Hindi. Its low ECE reflects a weak signal more than good calibration, and it depends on the system message being translated (Section~\ref{sec:sysres}).
+
+\begin{figure}[t]\centering
+\includegraphics[width=\columnwidth]{fig_ece.pdf}
+\caption{ECE (10 equal-width bins) by model size and input form, with 95\% bootstrap intervals.}\label{fig:ece}
+\end{figure}
+
+The reliability diagrams (Fig.~\ref{fig:rel}) and the accuracy-confidence plot (Fig.~\ref{fig:accconf}) show where the error comes from. Every point lies below the diagonal. The whole calibration gap is overconfidence: in each of the 20 cells, ECE is at most 0.005 above the signed overconfidence, and no cell is underconfident. From 1.5B up, accuracy falls a long way between forms and mean confidence falls a short way. For the 14B model, going from English to Hindi takes accuracy from 0.753 to 0.508 and mean confidence from 0.970 to 0.938.
+
+\begin{figure*}[t]\centering
+\includegraphics[width=0.92\textwidth]{fig_reliability.pdf}
+\caption{Reliability diagrams for all 20 model-form cells. Marker area is proportional to the number of questions in the bin, and the dashed line is perfect calibration. In the non-English forms, the 0.5B model makes almost no predictions above 0.9 confidence.}\label{fig:rel}
+\end{figure*}
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.9\columnwidth]{fig_accconf.pdf}
+\caption{Mean confidence against accuracy for each model (marker shape) and form (colour). Points above the diagonal are overconfident. In English the larger models move right; when their accuracy drops in other forms, their confidence stays high.}\label{fig:accconf}
+\end{figure}
+
+\subsection{Discrimination: can confidence still separate right from wrong?}
+Calibration can be fixed after the fact, but only if confidence still ranks correct answers above wrong ones. In English, AUROC rises with size, from 0.672 at 0.5B to 0.813 at 14B (Fig.~\ref{fig:auroc}). It is lower in the non-English forms, and for the smallest models it is close to chance. The intervals for 0.5B Hindi (0.543, $[0.491,0.593]$), 0.5B romanized Hindi (0.532, $[0.478,0.584]$) and 1.5B Hindi (0.539, $[0.487,0.588]$) all include 0.5, and the 1.5B romanized interval (0.555, $[0.501,0.607]$) barely excludes it. At 14B, AUROC is 0.813 in English, 0.678 in Hindi, 0.680 in romanized Hindi and 0.794 in Hinglish. The paired Hinglish difference there is $-0.019$, with an interval of $[-0.062,0.023]$ that contains zero. At 7B, Hinglish AUROC is 0.762 against 0.811 for English, a gap whose interval excludes zero. The Hinglish gap closes as models grow, but Hindi and romanized Hindi stay between 0.65 and 0.68 for both of the largest models.
+
+Selective prediction shows what this means in use (Table~\ref{tab:hc}). On its 50\% most confident answers, the 14B model is right 92.3\% of the time in English and 88.3\% in Hinglish, but only 65.3\% in Hindi and 57.7\% in romanized Hindi. AURC, the mean error over all coverage levels, is 0.094 in English, 0.144 in Hinglish, 0.335 in Hindi and 0.393 in romanized Hindi.
+
+\begin{figure}[t]\centering
+\includegraphics[width=\columnwidth]{fig_auroc.pdf}
+\caption{AUROC of confidence as a predictor of correctness, with 95\% bootstrap intervals. The dashed line at 0.5 is a score that carries no information.}\label{fig:auroc}
+\end{figure}
+
+\input{t_hc.tex}
+
+\subsection{Why calibration breaks: confidence does not follow the loss in accuracy}
+Table~\ref{tab:flip} looks only at questions a model gets right in English and wrong in another form. The 14B model has 169 of these in Hindi, 208 in romanized Hindi and 68 in Hinglish. In English, its mean confidence on the Hindi and romanized sets was 0.976 and 0.982. On the same questions in Hindi and romanized Hindi, now answered wrongly, it is 0.928 and 0.915; for the 7B model the figures are 0.896 and 0.900. Confidence does go down. It goes down far less than correctness does. The 1.5B model in romanized Hindi is an extreme case: on its 239 flipped questions it is \emph{more} confident when wrong in romanized Hindi (0.917) than it was when right in English (0.830).
+
+How closely confidence in another form tracks confidence in English also depends on how far the form is from English (Table~\ref{tab:flip}). For 3B, 7B and 14B, the rank correlation with English confidence is 0.53, 0.66 and 0.70 for Hinglish, but 0.28, 0.23 and 0.43 for Hindi and 0.17, 0.27 and 0.40 for romanized Hindi. For the two smallest models it lies between $-0.09$ and $0.33$.
+
+The price shows up at high confidence (Table~\ref{tab:hc}). The 14B model reports a confidence of at least 0.9 on 91.3\% of English questions and is right on 79.2\% of them. In Hinglish it does so on 90.7\% of questions with 71.3\% accuracy, in Hindi on 80.8\% with 54.8\%, and in romanized Hindi on 75.8\% with 49.7\%. Someone who trusts a ``90\% sure'' answer from this model would be right about four times in five in English, seven times in ten in Hinglish, and only about one time in two in Hindi or romanized Hindi.
+
+\input{t_flip.tex}
+
+\subsection{Answer-letter collapse in small models}
+The smallest models also fail in a second way. With non-English input they give the same letter to many or most questions (Fig.~\ref{fig:letter}). In English, the most common predicted letter accounts for 30.5\% to 42.5\% of answers, whatever the model. Outside English it reaches 49\% (D) for 0.5B Hindi, 45.5\% (D) for 0.5B Hinglish, 72\% (B) for 0.5B romanized Hindi, 75\% (D) for 1.5B Hinglish, and 99.8\% (D) for 1.5B romanized Hindi. Since 27.2\% of the gold answers are D, a model that nearly always says D should score about 27.2\%, and the 1.5B romanized accuracy is 0.272. This model is also very sure of itself: mean confidence is 0.911, and 75.2\% of its answers come with a confidence of 0.9 or more, of which 28.2\% are right. The result is an ECE of 0.639, the highest in the study. From 3B up, no letter takes more than 47\% of answers in any form.
+
+In these cells, calibration is driven by a preference for one position, not by any uncertainty about the question. Language models are known to carry such priors over output labels \cite{zhao2021}. What these cells show is a model that cannot make sense of the input, which is a different problem from miscalibration in the usual sense. Calibration studies of models this small should report the distribution of predicted letters next to ECE.
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.9\columnwidth]{fig_letterbias.pdf}
+\caption{Share of predictions that go to the most frequent answer letter (letter in parentheses), by model and form. A balanced predictor would sit around 0.25 to 0.3.}\label{fig:letter}
+\end{figure}
+
+\subsection{Effect of model size}
+Bigger models are more accurate in every form, but their calibration does not improve with it (Figs.~\ref{fig:ece} and~\ref{fig:accconf}). English ECE across the five sizes is 0.171, 0.214, 0.292, 0.254 and 0.219. Hindi ECE is 0.109, 0.403, 0.471, 0.484 and 0.430; the jump after 0.5B gives a Spearman correlation with log size of 0.7, but five models are too few to support an inference, and from 1.5B on the values stay between 0.40 and 0.48. Romanized ECE shows no trend (0.143, 0.639, 0.494, 0.496, 0.479). Only Hinglish improves clearly from 3B up. Its ECE gap to English shrinks from $+0.115$ at 3B to $+0.091$ at 7B and $+0.072$ at 14B, and its AUROC climbs from 0.572 at 0.5B to 0.794 at 14B. The 7B and 14B models are quantized and the smaller ones are not, so size and quantization cannot be separated here (Section~\ref{sec:limitations}).
+
+\subsection{Does an English temperature transfer?}
+Fitted on all English questions, the temperature is 2.3 for the 0.5B model, 2.6 for 1.5B, and 6.0 for 3B, 7B and 14B. Values this large reflect how overconfident the models already are in English. Table~\ref{tab:ts} and Fig.~\ref{fig:ts} give held-out ECE with and without the English temperature. For the 14B model, scaling cuts ECE from 0.431 to 0.182 in Hindi, from 0.479 to 0.162 in romanized Hindi and from 0.293 to 0.109 in Hinglish, against 0.060 in English. At 7B the scaled values are 0.065 in English, 0.107 in Hinglish, 0.150 in Hindi and 0.173 in romanized Hindi. The 3B model is the one case where the English temperature nearly closes every gap (0.065 in English and 0.075 to 0.099 elsewhere). At 1.5B, romanized Hindi stays at 0.312 after scaling, because nearly every prediction is the same letter; rescaling cannot recover a confidence signal that is not there. NLL also stays well above English (at 14B, 1.30 in Hindi against 0.69 in English), since accuracy is lower.
+
+The practical lesson is to calibrate each input form on its own data. Temperatures fitted per form on the same questions, which is an optimistic in-sample bound (Appendix~\ref{app:oracle}), come out at 10.1 to 11.4 for Hindi and 10.5 to 11.7 for romanized Hindi from 3B up, and 7.4 to 8.0 for Hinglish, against 6.0 for English. In those forms the model's distribution has to be flattened much more. This agrees with Yang et al., who found that temperatures fitted on multilingual validation data transfer better than English-only ones \cite{yang2026}.
+
+\input{t_ts.tex}
+
+\begin{figure}[t]\centering
+\includegraphics[width=\columnwidth]{fig_ts.pdf}
+\caption{Held-out ECE after applying a temperature fitted on English questions only (mean over 200 random splits).}\label{fig:ts}
+\end{figure}
+
+\input{t_mcn.tex}
+
+\subsection{Does the language of the system message matter?}\label{sec:sysres}
+In the main setup the system message is translated along with the rest of the prompt. Many real applications instead keep an English system message and let users write in their own language. We therefore ran all 600 questions a second time with every setting unchanged except one: the system message stays as Qwen2.5's default English text in all four conditions. English prompts are the same in both runs, and they gave the same prediction and the same confidence on every one of the 600 English questions, which also confirms that nothing else in the pipeline changed between runs. Table~\ref{tab:sys} compares the three non-English forms.
+
+From 3B up, the language of the system message hardly matters. No accuracy difference is significant (all McNemar $p\geq0.085$), ECE moves by 0.02 or less, and only one of the nine ECE intervals excludes zero (14B Hinglish, $+0.019$, $[+0.003,+0.038]$). The two runs give the same answer on 63\% to 92\% of questions. For these models, every conclusion in this section holds under either choice.
+
+The two smallest models are more sensitive, in their confidence and not their accuracy (all $p\geq0.076$). With the system message translated, the 0.5B model's ECE is 0.05 to 0.08 lower in every non-English form, and all three intervals exclude zero. So the 0.5B pattern described earlier, ECE lower outside English than in it, depends on this choice: with the English system message its ECE is 0.19 in Hindi, 0.17 in Hinglish and 0.22 in romanized Hindi, against 0.17 in English. The 1.5B model moves the other way in two forms. Translating the system message raises its ECE by 0.068 in Hinglish and by 0.116 in romanized Hindi. In romanized Hindi the 1.5B model gives the same answer to 99.3\% of questions in both runs, since it answers D almost every time either way; the translated system message only makes it more confident about that letter.
+
+\input{t_sys.tex}
+
+%=====================================================================
+\section{Discussion}\label{sec:discussion}
+\textbf{Confidence depends on the language of the prompt.} Put plainly: give a model of 1.5B parameters or more the same question in another language, and it is right less often while staying nearly as sure. Any deployment that relies on confidence (a threshold for escalating to a human, for abstaining, or for showing a warning) and was tuned in English will carry over poorly to Hindi or romanized Hindi, and only in part to Hinglish. At a confidence of 0.9, the 14B model is wrong on about 45\% of Hindi answers and 50\% of romanized ones (Table~\ref{tab:hc}).
+
+\textbf{Hinglish is the mildest case, but it is not safe.} Hinglish keeps more accuracy and more discrimination than Devanagari or romanized Hindi, and its gap to English narrows with size. It does not disappear: Hinglish ECE stays 0.07 to 0.18 above English from 1.5B to 14B, and even after English temperature scaling the 14B model is at 0.109 in Hinglish against 0.060 in English. Why Hinglish does better is something we can only guess at. It keeps English technical terms and Latin script. Romanized Hindi has no standard spelling, and Devanagari may be less common in the training data. Prompt length points the same way. Including the chat template, the mean prompt is 147 tokens in English, 178 in Hinglish, 236 in romanized Hindi and 486 in Hindi, so the Hindi prompts are split into more than three times as many tokens. We have not tested whether this length is what drives the results. The translated instruction is another candidate. A Hinglish instruction that keeps words like ``Multiple-choice question'', ``option label'' and ``select'' may be easier to follow than a fully Hindi or romanized one, whatever the question says, and our design cannot tell the two apart. It is also possible that the Hinglish questions simply stay closer to the English originals because they keep English terms, which would make them easier regardless of how the model handles code-mixing. Translation quality may also differ between forms. The Hindi text is unreviewed machine translation (Section~\ref{sec:setup}), and in at least some items it turns mathematical notation into Devanagari words. Readers need to know how each form was built in order to weigh these explanations.
+
+\textbf{Small models fail in a different way.} In non-English forms, the 0.5B and 1.5B models are not miscalibrated in the usual sense. The 0.5B model becomes unsure of everything, which keeps its ECE low, and both models lean on a favourite letter. The 1.5B model in romanized Hindi does both at once: it picks D almost every time and is highly confident about it. Calibration metrics only mean something when accuracy is clearly above chance. In our data that rules out 0.5B Hindi and romanized Hindi and 1.5B romanized Hindi (Section~\ref{sec:results}).
+
+\textbf{What we recommend.} First, do not reuse an English calibration, whether a temperature or a threshold, for Hindi or romanized Hindi input; fit it on data in the target form, as earlier work also suggests \cite{yang2026}. Second, check calibration on Hinglish before relying on it, at every size we tested. Third, report how predicted answer letters are distributed when evaluating small models on multiple choice. Fourth, report AUROC and AURC alongside ECE, because ECE by itself cannot tell a loss of accuracy apart from a loss of calibration, and, as the 0.5B model shows, a low ECE can come from a model that knows nothing.
+
+%=====================================================================
+\section{Limitations}\label{sec:limitations}
+All five models are Qwen2.5-Instruct. Models that have seen more Hindi, or base models, may behave differently. We used one prompt per language and showed each question once in its original option order. Language effects are therefore mixed up with effects of prompt wording and option order, and the position bias in Fig.~\ref{fig:letter} is not averaged out.
+
+The instruction and the question change together across conditions (Table~\ref{tab:tpl}), so their separate effects cannot be pulled apart. The results describe differences between language-specific prompt conditions, not the causal effect of question language alone. We did separate out the system message (Section~\ref{sec:sysres}), but not the instruction.
+
+Confidence here is the renormalized probability of four single-letter continuations, which together hold a tiny share of the model's next-token probability (Section~\ref{sec:prompt}). Scoring a different form of the answer, such as the letter without a leading space or a short generated reply, might give different confidence values.
+
+The 7B and 14B models are quantized to 4 bits and the others are not. This may explain the non-monotone size trends and anything that changes between 3B and 7B.
+
+With 600 questions, about ten per subject, ECE is noisy, and the bootstrap intervals in Tables~\ref{tab:main} and~\ref{tab:diff} are wide for small effects. We do not report results per subject.
+
+Translation and transliteration quality bear on every non-English result. The Hindi text is unreviewed output from an unofficial Google Translate interface, while the romanized Hindi and Hinglish versions come from a different system (Gemini 3.1 Pro) and were checked by one of the authors. The forms therefore differ in how they were produced as well as in language and script, and differences between forms may partly come from translation errors or unnatural phrasing, not from the model. The translated system messages are our own translations of Qwen's default wording. Each romanized Hindi and Hinglish item was checked by a single author, so we cannot report agreement between annotators, and errors that one reader misses may remain.
+
+MMLU is widely used. If the models saw it during training, English accuracy may be inflated, and the English-other gap with it.
+
+We only study multiple choice with logit-based confidence. Open-ended answers or confidence stated in words may behave differently \cite{xiong2024}.
+
+Five model sizes are not enough for a statistical test of scaling trends, and the 30 pairwise tests in Table~\ref{tab:mcn} invite multiple-comparison inflation; we give the Bonferroni threshold for that reason. Beyond the prompt lengths in Section~\ref{sec:discussion}, we did not measure tokenization, pre-training language share or script effects, so the explanations we offer remain conjectures.
+
+%=====================================================================
+\section{Conclusion and Future Work}\label{sec:conclusion}
+Across five Qwen2.5-Instruct models, confidence behaves differently depending on the language of the prompt. With the same 600 MMLU questions written entirely in Devanagari Hindi, romanized Hindi or Hinglish, accuracy drops by up to 31 points compared with English. From 1.5B up, confidence drops much less, ECE roughly doubles for Hindi and romanized Hindi, and confidence gets worse at telling right answers from wrong ones. Hinglish suffers least, and its gap narrows with size without closing. Hindi and romanized Hindi stay poorly calibrated at every size from 1.5B up. The smallest models fail differently, either losing confidence across the board or falling back on a single letter. Whether the system message is in English or in the question's language changes little from 3B up, though it moves the confidence of the two smallest models. Since question and instruction language changed together, none of this shows an effect of question language on its own.
+
+Several next steps follow. The question and instruction languages should be varied separately, for instance by giving Hindi questions with English and with Hindi instructions, and English questions with Hindi instructions. Other model families and base models should be added. Results should be averaged over option orders and prompt wordings. Measuring tokenizer fertility and the share of English words in each form would test the explanations offered above. Open-ended answers and confidence stated in words deserve a look. Finally, the temperature results point to a cheap fix that should be tested properly: calibrating on a small held-out set in each input form.
+
+\section*{Data and Code Availability}
+The 600 questions in all four forms, the prompts, the raw predictions for both runs (12{,}000 each), and the code for running the models and producing every table and figure in this paper are available at \url{https://github.com/TiElixir/research}.
+
+%=====================================================================
+\bibliographystyle{ieeetr}
+\bibliography{refs}
+
+\appendix
+\section{Oracle per-form temperatures}\label{app:oracle}
+\input{t_oracle.tex}
+
+\end{document}

@@ -1,0 +1,27 @@
+\begin{table}[t]\centering\caption{Effect of a single temperature $T$ fitted on a random half of the English questions and evaluated on the other half, for every input form (mean of 200 random splits). The fitted $T$ is the same for all input forms of a model.}\label{tab:ts}\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llcccc}\toprule Model ($T$) & Input & ECE raw & ECE scaled & NLL raw & NLL scaled \\\midrule
+0.5B (2.32) & English & 0.171 & 0.058 & 1.40 & 1.25 \\
+ & Hindi & 0.113 & 0.041 & 1.44 & 1.39 \\
+ & Hinglish & 0.126 & 0.039 & 1.45 & 1.35 \\
+ & Roman. & 0.147 & 0.062 & 1.57 & 1.42 \\
+\midrule
+1.5B (2.58) & English & 0.215 & 0.065 & 1.36 & 1.03 \\
+ & Hindi & 0.407 & 0.186 & 2.37 & 1.52 \\
+ & Hinglish & 0.397 & 0.157 & 1.96 & 1.32 \\
+ & Roman. & 0.641 & 0.312 & 2.76 & 1.58 \\
+\midrule
+3B (6.00) & English & 0.292 & 0.065 & 2.64 & 0.90 \\
+ & Hindi & 0.470 & 0.098 & 3.59 & 1.37 \\
+ & Hinglish & 0.409 & 0.099 & 3.63 & 1.15 \\
+ & Roman. & 0.494 & 0.075 & 2.81 & 1.37 \\
+\midrule
+7B (6.07) & English & 0.253 & 0.065 & 2.46 & 0.76 \\
+ & Hindi & 0.486 & 0.150 & 4.40 & 1.30 \\
+ & Hinglish & 0.345 & 0.107 & 3.87 & 1.02 \\
+ & Roman. & 0.498 & 0.173 & 4.77 & 1.36 \\
+\midrule
+14B (5.96) & English & 0.221 & 0.060 & 2.35 & 0.69 \\
+ & Hindi & 0.431 & 0.182 & 5.31 & 1.30 \\
+ & Hinglish & 0.293 & 0.109 & 3.62 & 0.88 \\
+ & Roman. & 0.479 & 0.162 & 4.65 & 1.31 \\
+\bottomrule\end{tabular}\end{table}

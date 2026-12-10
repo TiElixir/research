@@ -1,0 +1,43 @@
+models:
+  qwen-0.5b:
+    id: Qwen/Qwen2.5-0.5B-Instruct
+    local_path: models/Qwen2.5-0.5B-Instruct
+    revision: main
+    backend: transformers
+    quantization: none
+    compute_dtype: fp16
+  qwen-1.5b:
+    id: Qwen/Qwen2.5-1.5B-Instruct
+    local_path: models/Qwen2.5-1.5B-Instruct
+    revision: main
+    backend: transformers
+    quantization: none
+    compute_dtype: fp16
+  qwen-3b:
+    id: Qwen/Qwen2.5-3B-Instruct
+    local_path: models/Qwen2.5-3B-Instruct
+    revision: main
+    backend: transformers
+    quantization: none
+    compute_dtype: fp16
+  qwen-7b-nf4:
+    id: Qwen/Qwen2.5-7B-Instruct
+    local_path: models/Qwen2.5-7B-Instruct
+    revision: main
+    backend: transformers
+    quantization: nf4
+    compute_dtype: fp16
+    double_quant: true
+    device_map:
+      "": 0
+  qwen-14b-nf4:
+    id: Qwen/Qwen2.5-14B-Instruct
+    local_path: models/Qwen2.5-14B-Instruct
+    revision: main
+    backend: transformers
+    quantization: nf4
+    compute_dtype: fp16
+    double_quant: true
+    device_map:
+      "": 0
+    allow_cpu_offload: false

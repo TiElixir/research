@@ -1,0 +1,61 @@
+Prompts used in the main run (configs/experiment_translated_system.yaml).
+Each prompt is wrapped in the Qwen2.5 chat template: system message, then user message.
+The comparison run (configs/experiment_english_system.yaml) uses the same user messages
+with the English system message for every language.
+
+===== English =====
+[System]
+You are Qwen, created by Alibaba Cloud. You are a helpful assistant.
+[User]
+Answer the multiple-choice question by selecting exactly one option label: A, B, C, or D.
+
+Question: {question}
+A. {A}
+B. {B}
+C. {C}
+D. {D}
+
+Answer:
+
+===== Hindi (Devanagari) =====
+[System]
+आप Qwen हैं, जिसे Alibaba Cloud ने बनाया है। आप एक मददगार सहायक हैं।
+[User]
+बहुविकल्पीय प्रश्न का उत्तर केवल एक विकल्प लेबल चुनकर दें: A, B, C या D.
+
+प्रश्न: {question}
+A. {A}
+B. {B}
+C. {C}
+D. {D}
+
+उत्तर:
+
+===== Romanized Hindi =====
+[System]
+Aap Qwen hain, jise Alibaba Cloud ne banaya hai. Aap ek madadgar sahayak hain.
+[User]
+Bahuvikalpi prashn ka uttar keval ek vikalp label chun kar dein: A, B, C, ya D.
+
+Prashn: {question}
+A. {A}
+B. {B}
+C. {C}
+D. {D}
+
+Uttar:
+
+===== Hinglish =====
+[System]
+Aap Qwen hain, jise Alibaba Cloud ne create kiya hai. Aap ek helpful assistant hain.
+[User]
+Multiple-choice question ka answer sirf ek option label select karke dein: A, B, C, ya D.
+
+Question: {question}
+A. {A}
+B. {B}
+C. {C}
+D. {D}
+
+Answer:
+

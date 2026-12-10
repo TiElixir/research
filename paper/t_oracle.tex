@@ -1,0 +1,8 @@
+\begin{table}[h]\centering\caption{Oracle temperature fitted separately on each input form (in-sample, so an optimistic bound). $T=20$ is the upper limit of the search range: the fit prefers a nearly uniform distribution, so the resulting ECE is trivially close to zero and uninformative (marked $^*$).}\label{tab:oracle}\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccc}\toprule Model & English & Hindi & Hinglish & Roman. \\\midrule
+0.5B & 2.33 (0.047) & 5.15 (0.003) & 2.78 (0.018) & 13.11 (0.007) \\
+1.5B & 2.59 (0.052) & 11.56 (0.035) & 4.21 (0.088) & 20.00$^*$ (0.016) \\
+3B & 5.99 (0.048) & 11.42 (0.021) & 7.44 (0.052) & 10.63 (0.018) \\
+7B & 6.04 (0.052) & 10.14 (0.057) & 8.04 (0.051) & 11.70 (0.071) \\
+14B & 5.97 (0.040) & 11.30 (0.024) & 7.96 (0.071) & 10.47 (0.063) \\
+\bottomrule\end{tabular}\\[2pt]{\footnotesize Entries: $T$ (in-sample ECE after scaling).}\end{table}
